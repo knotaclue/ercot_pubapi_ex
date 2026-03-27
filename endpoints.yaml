@@ -1,0 +1,47 @@
+# ERCOT API Endpoint Configuration
+# Each entry defines a data feed to pull on the configured schedule.
+#
+# Fields:
+#   name        - Human-readable label (used in logs and output filenames)
+#   path        - Path relative to ERCOT_API_BASE_URL
+#   interval    - How often to poll: "15m", "1h", "daily"
+#   enabled     - Toggle without removing the entry
+#   page_size   - Records per request (tune down to reduce per-call payload)
+#   params      - Static query params merged with dynamic date filters
+#   date_field  - Field name used for incremental date filtering
+#   chunk_hours - Split date range into N-hour windows per request
+#                 (smaller = less data per call, more calls)
+#   priority    - 1=highest; lower-priority feeds are skipped first when
+#                 bandwidth budget is running low
+
+endpoints:
+  - name: RT Settlement Point Prices (LMP)
+    path: np6-905-cd/spp_node_zone_hub
+    interval: 15m
+    enabled: true
+    page_size: 1000
+    priority: 1
+    chunk_hours: 1
+    date_field: SCEDTimestamp
+    params: {}
+
+  - name: DAM Settlement Point Prices (Hourly)
+    path: np4-190-cd/dam_stlmnt_pnt_prices
+    interval: 1h
+    enabled: true
+    page_size: 1000
+    priority: 2
+    chunk_hours: 24
+    date_field: deliveryDate
+    params: {}
+
+  # Uncomment to add more feeds:
+  # - name: RT System Lambda
+  #   path: np6-787-cd/act_sys_lambda
+  #   interval: 15m
+  #   enabled: false
+  #   page_size: 500
+  #   priority: 3
+  #   chunk_hours: 1
+  #   date_field: SCEDTimestamp
+  #   params: {}
